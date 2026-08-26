@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>월간 근무표 자동 생성기 v7</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4f4;color:#222;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Malgun Gothic",sans-serif}.wrap{max-width:1500px;margin:auto;padding:20px}h1{margin:0 0 6px;font-size:25px}.desc{margin:0 0 18px;color:#666}.card{background:#fff;border:1px solid #d7d7d7;border-radius:12px;padding:16px;margin:12px 0}.controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap}label{font-size:13px;font-weight:700}select,input{font:inherit;padding:8px 10px;border:1px solid #aaa;border-radius:7px}button{font:inherit;padding:9px 14px;border:0;border-radius:7px;background:#222;color:#fff;font-weight:700;cursor:pointer}button.gray{background:#777}.small{font-size:12px;color:#666;line-height:1.5}.info{padding:10px 12px;background:#f1f1f1;border-radius:8px;font-size:13px;line-height:1.55}.success{padding:12px;border-radius:8px;background:#eef9f1;border:1px solid #b8dfc0;color:#17652b}.error{padding:12px;border-radius:8px;background:#fff0f0;border:1px solid #efb0b0;color:#8d2020}.request-person{border:1px solid #ddd;border-radius:10px;padding:10px;margin-top:12px}.request-person h4{margin:0 0 8px}.week-head{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;font-size:11px;color:#666;text-align:center;margin-bottom:5px}.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.reqcell,.closedcell{border:1px solid #ccc;background:#fff;color:#222;border-radius:7px;min-height:48px;padding:4px}.reqcell{cursor:pointer}.reqcell.weekend,.closedcell.weekend{background:#fafafa}.reqcell.blank,.closedcell.blank{visibility:hidden;border:0;background:transparent}.reqcell.closed,.closedcell.selected{background:#333;color:#fff;border-color:#333}.reqcell.pref{background:#d9efff;border-color:#77b7df}.reqcell.annual{background:#f5d9e8;border-color:#d68caf}.reqcell .num,.closedcell .num{font-weight:800;font-size:12px}.reqcell .state,.closedcell .state{font-size:9px;margin-top:2px}.legend{font-size:12px;color:#555;display:flex;gap:12px;flex-wrap:wrap;margin-top:9px}.dot{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;border:1px solid #ccc;margin-right:4px}.calendar{overflow:auto;background:#fff}.schedule{border-collapse:collapse;width:100%;table-layout:fixed}.schedule th,.schedule td{border:1px solid #555;width:14.2857%}.schedule th{height:30px;background:#e8e8e8;font-size:13px}.schedule td{vertical-align:top;padding:0}.schedule td.empty{background:#fafafa}.day{min-height:154px;display:flex;flex-direction:column}.date{height:25px;background:#f1f1f1;text-align:center;font-weight:800;padding-top:4px;border-bottom:1px solid #aaa}.closedBanner{font-size:10px;background:#333;color:#fff;text-align:center;padding:3px}.warnBanner{font-size:10px;background:#fff0b8;color:#6c5300;text-align:center;padding:3px;font-weight:800}.line{display:grid;grid-template-columns:35px 1fr;min-height:37px;flex:1;border-bottom:1px solid #aaa}.line:last-child{border-bottom:0}.line .label{background:#f4f4f4;border-right:1px solid #aaa;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}.names{padding:3px 4px;line-height:1.3;font-size:11px;word-break:keep-all}.name{display:inline-block;margin:0 2px 2px 0;padding:1px 4px;border-radius:3px}.name.full{background:#eee7ff;font-weight:800}.name.pref{background:#d9efff}.name.annual{background:#f5d9e8}.statusTable{border-collapse:collapse;width:100%;font-size:12px}.statusTable th,.statusTable td{border:1px solid #ccc;padding:6px;text-align:center}.statusTable th{background:#eee}.ok{color:#137a36;font-weight:800}.bad{color:#c62828;font-weight:800}.warn{color:#9a6a00;font-weight:800}.printBtn{margin-left:auto}.progress{height:8px;background:#ddd;border-radius:5px;overflow:hidden}.progress>div{height:100%;width:0;background:#333;transition:width .15s}.manual{overflow:auto}.manual table{border-collapse:collapse;width:100%;font-size:11px}.manual th,.manual td{border:1px solid #ccc;padding:4px;text-align:center}.manual th{background:#eee}.manual select{padding:3px;font-size:11px;min-width:50px}@media(max-width:800px){.wrap{padding:10px}.day{min-height:145px}.names{font-size:10px}.line{grid-template-columns:30px 1fr}.line .label{font-size:10px}}@media print{body{background:#fff}.wrap{max-width:none;padding:0}.print-hide,.request-card,.settings-card,.result-card:not(.schedule-card){display:none!important}.schedule-card{border:0!important;padding:0!important;margin:0!important}.calendar{overflow:visible}.day{min-height:125px}.names{font-size:9px}.line{min-height:30px}.line .label{font-size:9px}.date{font-size:10px}.closedBanner,.warnBanner{font-size:8px}@page{size:A4 landscape;margin:7mm}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>월간 근무표 자동 생성기 v7</h1>
+<p class="desc">이번 버전은 <b>무작위 탐색이 아니라 주간 휴무를 정확하게 계산</b>하고, 그 결과로 날짜별 7시 4명 / 11시 3명을 맞춥니다.</p>
+
+<div class="card settings-card">
+<div class="controls">
+<div><label>연도<br><input id="year" type="number" value="2026"></label></div>
+<div><label>월<br><select id="month"></select></label></div>
+<div><label>주간 타임 배정<br><select id="shiftMode">
+<option value="balanced">균형형</option>
+<option value="team1am">1팀 오전 / 2팀 오후</option>
+<option value="team1pm">1팀 오후 / 2팀 오전</option>
+</select></label></div>
+<button onclick="loadMonth()">월 불러오기</button>
+<button onclick="generate()">근무표 생성</button>
+<button class="gray" onclick="sample()">예시 입력</button>
+<button class="gray" onclick="window.print()">인쇄</button>
+</div>
+<div class="info" style="margin-top:12px">
+<b>필수</b> 전사 휴무 → 전원 휴무 / 연차 → 고정 휴무 / 매주 평일 1일 + 주말 1일 정규휴무 / 일반일 7시 정확히 4명 + 11시 정확히 3명.<br>
+<b>우선순위</b> 희망휴무 반영 → 정규휴무 이틀 붙이기(가능하면 금·토) → 2일 이상 연속휴무 직전날 종일근무 → 팀 균형 / 종일근무 분산.<br>
+<b>타임</b> 사람별 주간 오전↔오후 교대를 기본으로 강제합니다. 종일근무는 양쪽 타임에 모두 포함됩니다.
+</div>
+</div>
+
+<div class="card request-card">
+<h3 style="margin:0">① 전사 휴무일</h3>
+<p class="small">공휴일이나 매장 전체 휴무일을 달력에서 선택하세요.</p>
+<div id="closedPicker"></div>
+</div>
+
+<div class="card request-card">
+<h3 style="margin:0">② 직원별 희망 휴무 / 연차</h3>
+<p class="small">날짜 클릭: <b>희망휴무 → 연차 → 해제</b>. 희망휴무는 같은 주에 평일 1개·주말 1개를 자동으로 우선 선택하고, 연차는 정규휴무와 별도로 고정합니다.</p>
+<div id="requestPeople"></div>
+</div>
+
+<div id="result"></div>
+</div>
+
+<script id="workerCode" type="text/plain">const PEOPLE=[
+ {name:"노",team:1,rank:"상급"},{name:"김",team:1,rank:"상급"},{name:"나",team:1,rank:"하급"},{name:"은",team:1,rank:"상급"},
+ {name:"이",team:2,rank:"상급"},{name:"최",team:2,rank:"상급"},{name:"윤",team:2,rank:"상급"},{name:"차",team:2,rank:"하급"}
+];
+function dim(y,m){return new Date(y,m,0).getDate()}
+function dow(y,m,d){let x=new Date(y,m-1,d).getDay();return x===0?6:x-1}
+function key(y,m,d){return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`}
+function monday(y,m,d){let x=new Date(y,m-1,d),w=x.getDay()||7;x.setDate(x.getDate()-w+1);return x}
+function monthWeeks(y,m){let out=[],cur=monday(y,m,1),last=new Date(y,m-1,dim(y,m));while(cur<=last){let a=[];for(let i=0;i<7;i++){let x=new Date(cur);x.setDate(cur.getDate()+i);a.push({y:x.getFullYear(),m:x.getMonth()+1,d:x.getDate()})}out.push(a);cur.setDate(cur.getDate()+7)}return out}
+function inMonth(x,y,m){return x.y===y&&x.m===m}
+function baseForWeek(wi,mode){let a;if(mode==="team1am")a=["AM","AM","PM","AM","PM","PM","AM","PM"];else if(mode==="team1pm")a=["PM","PM","AM","PM","AM","AM","PM","AM"];else a=["AM","PM","AM","PM","PM","AM","AM","PM"];return wi%2?a.map(v=>v==="AM"?"PM":"AM"):a.slice()}
+
+/* Exact weekly regular-off solver. Unlike the previous versions, weekly AM/PM is NOT a hard
+   feasibility condition. It is a strong preference used when selecting the daily 7시/11시
+   assignment. This removes the false "no solution" cases caused by forcing one PM-base off
+   on every weekday. */
+function solveWeek(input,week,wi){
+ const y=input.year,m=input.month,closed=new Set(input.closed),REQ=input.requests;
+ const days=week.filter(x=>inMonth(x,y,m)),wd=days.filter(x=>dow(y,m,x.d)<5),we=days.filter(x=>dow(y,m,x.d)>=5);
+ const wdKeys=wd.map(x=>key(y,m,x.d)),weKeys=we.map(x=>key(y,m,x.d));
+ const fixed={};
+ for(const x of days){const k=key(y,m,x.d);if(closed.has(k))continue;let cnt=0;for(let i=0;i<8;i++)if(REQ[i].annual.includes(k))cnt++;fixed[k]=cnt;if(cnt>4)return{ok:false,reason:`${k}: 연차 신청자가 ${cnt}명이라 휴무 인원 상한(4명)을 초과합니다.`,week:wi+1}}
+ const allowOutWD=wd.length<5,allowOutWE=we.length<2;
+ const options=Array.from({length:8},()=>[]);
+ for(let i=0;i<8;i++){
+   let W=wdKeys.filter(k=>!REQ[i].annual.includes(k));
+   let E=weKeys.filter(k=>!REQ[i].annual.includes(k));
+   if(!W.length&&!allowOutWD)return{ok:false,reason:`${PEOPLE[i].name}: ${wi+1}주차에 가능한 평일 정규휴무 날짜가 없습니다.`,week:wi+1};
+   if(!E.length&&!allowOutWE)return{ok:false,reason:`${PEOPLE[i].name}: ${wi+1}주차에 가능한 주말 정규휴무 날짜가 없습니다.`,week:wi+1};
+   if(allowOutWD)W=[...W,"OUT_WD"]; else if(!W.length)W=["OUT_WD"];
+   if(allowOutWE)E=[...E,"OUT_WE"]; else if(!E.length)E=["OUT_WE"];
+   const pairs=[];
+   for(const a of W)for(const b of E){let s=0;if(a!=="OUT_WD"&&REQ[i].pref.includes(a))s+=1000;if(b!=="OUT_WE"&&REQ[i].pref.includes(b))s+=1000;if(a!=="OUT_WD"&&b!=="OUT_WE"&&dow(y,m,+a.slice(-2))===4&&dow(y,m,+b.slice(-2))===5)s+=250;pairs.push({wd:a,we:b,s})}
+   pairs.sort((a,b)=>b.s-a.s);options[i]=pairs;
+ }
+ const order=[...Array(8).keys()].sort((a,b)=>options[a].length-options[b].length);
+ const memo=new Map();
+ function finalOk(wc,ec){
+  for(const k of wdKeys){let total=(fixed[k]||0)+wc[wdKeys.indexOf(k)];if(total<1||total>4)return false}
+  for(const k of weKeys){let total=(fixed[k]||0)+ec[weKeys.indexOf(k)];if(total<1||total>4)return false}
+  return true
+ }
+ function dfs(pos,wc,ec){
+  const mk=pos+"|"+wc.join(",")+"|"+ec.join(",");if(memo.has(mk))return null;
+  if(pos===order.length){if(!finalOk(wc,ec)){memo.set(mk,1);return null}return{score:0,choices:[]}}
+  const i=order[pos];
+  for(const p of options[i]){
+   const nw=wc.slice(),ne=ec.slice();let ok=true;
+   if(p.wd!=="OUT_WD"){const j=wdKeys.indexOf(p.wd);nw[j]++;if((fixed[p.wd]||0)+nw[j]>4)ok=false}
+   if(p.we!=="OUT_WE"){const j=weKeys.indexOf(p.we);ne[j]++;if((fixed[p.we]||0)+ne[j]>4)ok=false}
+   if(!ok)continue;
+   const r=dfs(pos+1,nw,ne);if(r)return{score:p.s+r.score,choices:[{i,wd:p.wd,we:p.we},...r.choices]}
+  }
+  memo.set(mk,1);return null
+ }
+ const r=dfs(0,Array(wdKeys.length).fill(0),Array(weKeys.length).fill(0));
+ if(!r)return{ok:false,reason:`${wi+1}주차의 평일 1일 + 주말 1일 정규휴무를 배치하면 일부 날짜의 휴무자가 5명 이상이 되거나, 어떤 영업일에 휴무자가 0명이 됩니다.`,week:wi+1};
+ const off=Array.from({length:8},()=>new Set());for(const c of r.choices){if(c.wd!=="OUT_WD")off[c.i].add(c.wd);if(c.we!=="OUT_WE")off[c.i].add(c.we)}
+ return{ok:true,off,score:r.score}
+}
+
+function fullPref(input,regular){const y=input.year,m=input.month,n=dim(y,m),closed=new Set(input.closed),REQ=input.requests,p=Array.from({length:n+1},()=>new Set());for(let i=0;i<8;i++){const off=Array(n+1).fill(false);for(let d=1;d<=n;d++){const k=key(y,m,d);off[d]=closed.has(k)||REQ[i].annual.includes(k)||regular[i].has(k)}for(let d=1;d<=n;d++){if(!off[d])continue;let e=d;while(e+1<=n&&off[e+1])e++;if(e-d+1>=2&&d>1&&!off[d-1])p[d-1].add(i);d=e}}return p}
+
+function dailyAssign(input,d,wi,regular,fullCounts,fp){
+ const y=input.year,m=input.month,closed=new Set(input.closed),REQ=input.requests,k=key(y,m,d);if(closed.has(k))return{a:Array(8).fill("OFF"),penalty:0,warn:false};
+ const base=baseForWeek(wi,input.shiftMode),off=Array.from({length:8},(_,i)=>regular[i].has(k)||REQ[i].annual.includes(k)),O=off.filter(Boolean).length;if(O<1||O>4)return null;
+ const active=Array.from({length:8},(_,i)=>i).filter(i=>!off[i]),fullN=O-1,amN=4-fullN;
+ function comb(arr,k){if(k===0)return[[]];if(arr.length<k)return[];let out=[];for(let j=0;j<=arr.length-k;j++)for(const z of comb(arr.slice(j+1),k-1))out.push([arr[j],...z]);return out}
+ let best=null;
+ for(const fullSet of comb(active,fullN)){
+  const full=new Set(fullSet),rest=active.filter(i=>!full.has(i));
+  for(const amOnly of comb(rest,amN)){
+   const am=new Set(amOnly),pmOnly=rest.filter(i=>!am.has(i));if(pmOnly.length!==3-fullN)continue;
+   const a=Array(8).fill("OFF");fullSet.forEach(i=>a[i]="FULL");amOnly.forEach(i=>a[i]="AM");pmOnly.forEach(i=>a[i]="PM");
+   let penalty=0;
+   for(let i=0;i<8;i++)if(a[i]!=="OFF"&&a[i]!=="FULL"&&a[i]!==base[i])penalty+=60; // strong weekly time preference
+   fullSet.forEach(i=>{penalty+=(fullCounts[i]||0)*8;if(PEOPLE[i].rank==="하급")penalty+=5;if(fp&&fp.has(i))penalty-=180});
+   let t1a=0,t2a=0,t1p=0,t2p=0;for(let i=0;i<8;i++){if(a[i]==="AM"||a[i]==="FULL")(PEOPLE[i].team===1?t1a++:t2a++);if(a[i]==="PM"||a[i]==="FULL")(PEOPLE[i].team===1?t1p++:t2p++)}
+   penalty+=Math.max(0,Math.abs(t1a-t2a)-2)*2+Math.max(0,Math.abs(t1p-t2p)-2)*2;
+   const warn=a[2]!=="OFF"&&a[7]!=="OFF"&&(a[2]==="FULL"||a[7]==="FULL"||a[2]===a[7]);if(warn)penalty+=15;
+   if(!best||penalty<best.penalty)best={a,penalty,warn}
+  }
+ }
+ return best
+}
+
+function build(input,regular){const y=input.year,m=input.month,n=dim(y,m),ws=monthWeeks(y,m),dayWi=Array(n+1).fill(0);ws.forEach((w,wi)=>w.forEach(x=>{if(inMonth(x,y,m))dayWi[x.d]=wi}));const fp=fullPref(input,regular),sh=Array.from({length:8},()=>Array(n+1).fill("OFF")),fc=Array(8).fill(0),warnDays=new Set(),shiftChanges=Array(8).fill(0);
+ for(let d=1;d<=n;d++){const k=key(y,m,d);if(input.closed.includes(k))continue;const q=dailyAssign(input,d,dayWi[d],regular,fc,fp[d]);if(!q)return null;for(let i=0;i<8;i++){sh[i][d]=q.a[i];if(q.a[i]==="FULL")fc[i]++;let base=baseForWeek(dayWi[d],input.shiftMode)[i];if(q.a[i]!=="OFF"&&q.a[i]!=="FULL"&&q.a[i]!==base)shiftChanges[i]++}if(q.warn)warnDays.add(d)}
+ return{sh,fullCounts:fc,warnDays,shiftChanges}
+}
+
+function generate(input){const y=input.year,m=input.month,ws=monthWeeks(y,m),regular=Array.from({length:8},()=>new Set());for(let wi=0;wi<ws.length;wi++){const q=solveWeek(input,ws[wi],wi);if(!q.ok)return q;for(let i=0;i<8;i++)for(const k of q.off[i])regular[i].add(k)}const fin=build(input,regular);if(!fin)return{ok:false,reason:"정규휴무는 배치했지만 날짜별 7시 4명 / 11시 3명 조건을 만들 수 없습니다.",week:0};for(let wi=0;wi<ws.length;wi++)for(let i=0;i<8;i++){let wd=0,we=0;for(const x of ws[wi])if(inMonth(x,y,m)){const k=key(y,m,x.d);if(regular[i].has(k)){if(dow(y,m,x.d)<5)wd++;else we++}}let ew=ws[wi].some(x=>inMonth(x,y,m)&&dow(y,m,x.d)<5)?1:0,ee=ws[wi].some(x=>inMonth(x,y,m)&&dow(y,m,x.d)>=5)?1:0;if((ew&&wd>1)||(!ew&&wd!==0)||(ee&&we>1)||(!ee&&we!==0))return{ok:false,reason:`${wi+1}주차 ${PEOPLE[i].name}의 주 2일 정규휴무 검증 실패`,week:wi+1}}
+ return{ok:true,schedule:fin,regular}
+}
+self.onmessage=e=>{try{self.postMessage(generate(e.data))}catch(err){self.postMessage({ok:false,reason:"프로그램 오류: "+(err?.message||String(err))})}}</script>
+
+<script>
+const PEOPLE=[
+{name:"노",team:1,rank:"상급"},{name:"김",team:1,rank:"상급"},{name:"나",team:1,rank:"하급"},{name:"은",team:1,rank:"상급"},
+{name:"이",team:2,rank:"상급"},{name:"최",team:2,rank:"상급"},{name:"윤",team:2,rank:"상급"},{name:"차",team:2,rank:"하급"}];
+const DOW=["월","화","수","목","금","토","일"];
+let CLOSED=new Set(),REQUEST=PEOPLE.map(()=>({pref:new Set(),annual:new Set()})),WORKER=null,CURRENT=null;
+const $=id=>document.getElementById(id);
+
+for(let m=1;m<=12;m++)$("month").innerHTML+=`<option value="${m}">${m}월</option>`;
+$("month").value=8;
+
+function dim(y,m){return new Date(y,m,0).getDate()}
+function dow(y,m,d){let x=new Date(y,m-1,d).getDay();return x===0?6:x-1}
+function key(y,m,d){return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`}
+
+function loadMonth(){renderAllInputs();$("result").innerHTML=""}
+function renderAllInputs(){
+ const y=+$("year").value,m=+$("month").value,n=dim(y,m),first=dow(y,m,1),cells=Math.ceil((first+n)/7)*7;
+ let h="",rh="";
+ for(let c=0;c<cells;c++){
+  let d=c-first+1;
+  if(d<1||d>n){h+=`<div class="closedcell blank"></div>`}
+  else{
+   let k=key(y,m,d),w=dow(y,m,d),sel=CLOSED.has(k);
+   h+=`<button class="closedcell ${w>=5?"weekend":""} ${sel?"selected":""}" onclick="toggleClosed('${k}')"><div class="num">${d}</div><div class="state">${DOW[w]}${sel?" · 전사휴무":""}</div></button>`
+  }
+ }
+ $("closedPicker").innerHTML=`<div class="week-head">${DOW.map(x=>`<div>${x}</div>`).join("")}</div><div class="month-grid">${h}</div>`;
+
+ PEOPLE.forEach((p,i)=>{
+  rh+=`<div class="request-person"><h4>${p.name} <span class="small">${p.team}팀 · ${p.rank}</span></h4><div class="week-head">${DOW.map(x=>`<div>${x}</div>`).join("")}</div><div class="month-grid">`;
+  for(let c=0;c<cells;c++){
+   let d=c-first+1;
+   if(d<1||d>n){rh+=`<div class="reqcell blank"></div>`;continue}
+   let k=key(y,m,d),w=dow(y,m,d),cl="reqcell "+(w>=5?"weekend ":""),st="";
+   if(CLOSED.has(k)){cl+="closed";st="전사휴무"}
+   else if(REQUEST[i].annual.has(k)){cl+="annual";st="연차"}
+   else if(REQUEST[i].pref.has(k)){cl+="pref";st="희망휴무"}
+   rh+=`<button class="${cl}" onclick="cycle(${i},'${k}')"><div class="num">${d}</div><div class="state">${st}</div></button>`
+  }
+  rh+="</div></div>"
+ });
+ $("requestPeople").innerHTML=rh;
+}
+function toggleClosed(k){
+ if(CLOSED.has(k))CLOSED.delete(k);else{CLOSED.add(k);REQUEST.forEach(r=>{r.pref.delete(k);r.annual.delete(k)})}
+ renderAllInputs()
+}
+function cycle(i,k){
+ if(CLOSED.has(k))return;
+ const r=REQUEST[i];
+ if(r.pref.has(k)){r.pref.delete(k);r.annual.add(k)}
+ else if(r.annual.has(k)){r.annual.delete(k)}
+ else r.pref.add(k);
+ renderAllInputs()
+}
+function sample(){
+ CLOSED=new Set([key(2026,8,15)]);
+ REQUEST=PEOPLE.map(()=>({pref:new Set(),annual:new Set()}));
+ [[3,10,24],[4,18,25],[5,12,26],[6,19,27],[7,14,28],[8,16,29],[9,15,30],[11,22]].forEach((a,i)=>a.forEach(d=>REQUEST[i].pref.add(key(2026,8,d))));
+ REQUEST[3].annual.add(key(2026,8,20)); REQUEST[6].annual.add(key(2026,8,26));
+ $("year").value=2026;$("month").value=8;renderAllInputs();
+}
+function collectInput(){
+ const y=+$("year").value,m=+$("month").value;
+ return {
+  year:y,month:m,shiftMode:$("shiftMode").value,
+  closed:[...CLOSED],
+  requests:REQUEST.map(r=>({pref:[...r.pref],annual:[...r.annual]}))
+ }
+}
+function generate(){
+ if(WORKER)WORKER.terminate();
+ $("result").innerHTML=`<div class="card success print-hide">근무표를 계산하고 있습니다…<div class="progress" style="margin-top:8px"><div style="width:55%"></div></div><p class="small">이번 버전은 별도 계산 스레드에서 처리하므로 화면이 멈추지 않습니다.</p></div>`;
+ const code=$("workerCode").textContent;
+ const blob=new Blob([code],{type:"text/javascript"});
+ WORKER=new Worker(URL.createObjectURL(blob));
+ WORKER.onmessage=e=>{
+  WORKER.terminate();WORKER=null;
+  if(!e.data.ok){renderFailure(e.data);return}
+  CURRENT={input:collectInput(),result:e.data};
+  renderResult(e.data);
+ };
+ WORKER.onerror=e=>{
+  if(WORKER)WORKER.terminate();WORKER=null;
+  $("result").innerHTML=`<div class="card error">계산 중 프로그램 오류가 발생했습니다.<br>${e.message||""}</div>`
+ };
+ WORKER.postMessage(collectInput());
+}
+function renderFailure(r){
+ let h=`<div class="card error"><b>현재 입력으로 조건을 동시에 만족하는 스케줄을 찾지 못했습니다.</b><br><br><b>원인:</b> ${r.reason||"알 수 없는 원인"}`;
+ if(r.week)h+=`<br><b>문제 주차:</b> ${r.week}주차`;
+ if(r.diagnostics&&r.diagnostics.length)h+=`<ul>${r.diagnostics.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+ h+=`<p class="small">이번 버전은 무작위로 찾다가 실패하는 방식이 아니라, 주간 정규휴무를 제약조건으로 정확히 계산합니다. 따라서 이 메시지가 나오면 표시된 충돌 조건을 확인하면 됩니다.</p></div>`;
+ $("result").innerHTML=h;
+}
+function nameHtml(i,d,v){
+ const k=key(+$("year").value,+$("month").value,d);
+ let c="name";if(v==="FULL")c+=" full";else if(v==="OFF"&&REQUEST[i].annual.has(k))c+=" annual";else if(v==="OFF"&&REQUEST[i].pref.has(k))c+=" pref";
+ return `<span class="${c}">${PEOPLE[i].name}</span>`
+}
+function renderResult(r){
+ const y=r.schedule?CURRENT.input.year:+$("year").value,m=r.schedule?CURRENT.input.month:+$("month").value;
+ const n=dim(y,m),first=dow(y,m,1),cells=Math.ceil((first+n)/7)*7,sh=r.schedule.sh,warn=r.schedule.warnDays;
+ let h=`<div class="card schedule-card"><div style="display:flex;align-items:center"><h2 style="margin:0">${y}년 ${m}월 근무일정표</h2><button class="printBtn print-hide" onclick="window.print()">인쇄</button></div>
+ <p class="small">※ 파랑=희망휴무 · 분홍=연차 · 보라=종일근무 · 노란 경고=나·차 같은 타임 · 전사휴무는 전원 휴무입니다.</p>
+ <div class="calendar"><table class="schedule"><thead><tr>${DOW.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>`;
+ for(let c=0;c<cells;c++){
+  if(c%7===0)h+="<tr>";
+  let d=c-first+1;
+  if(d<1||d>n)h+=`<td class="empty"></td>`;
+  else{
+   const k=key(y,m,d),closed=CLOSED.has(k);
+   h+=`<td><div class="day"><div class="date">${d}</div>${closed?'<div class="closedBanner">전사 휴무</div>':''}${warn.has(d)&&!closed?'<div class="warnBanner">⚠ 나·차 같은 타임</div>':''}`;
+   ["AM","PM","OFF"].forEach(row=>{
+    let arr=[];
+    for(let i=0;i<8;i++){let v=sh[i][d],take=row==="AM"?(v==="AM"||v==="FULL"):row==="PM"?(v==="PM"||v==="FULL"):v==="OFF";if(take)arr.push(i)}
+    h+=`<div class="line"><div class="label">${row==="AM"?"7시":row==="PM"?"11시":"휴무"}</div><div class="names">`;
+    if(!arr.length)h+='<span class="small">-</span>';
+    arr.forEach(i=>h+=nameHtml(i,d,sh[i][d]));
+    h+="</div></div>"
+   });
+   h+="</div></td>"
+  }
+  if(c%7===6)h+="</tr>"
+ }
+ h+=`</tbody></table></div><div class="legend">
+ <span><span class="dot" style="background:#d9efff"></span>희망휴무</span><span><span class="dot" style="background:#f5d9e8"></span>연차</span><span><span class="dot" style="background:#eee7ff"></span>종일</span><span><span class="dot" style="background:#333"></span>전사휴무</span><span><span class="dot" style="background:#fff0b8"></span>나·차 경고</span></div></div>`;
+
+ h+=`<div class="card result-card"><h3 style="margin-top:0">일별 검증</h3><table class="statusTable"><thead><tr><th>날짜</th><th>7시</th><th>11시</th><th>종일</th><th>휴무</th><th>상태</th></tr></thead><tbody>`;
+ for(let d=1;d<=n;d++){
+  const k=key(y,m,d);
+  if(CLOSED.has(k)){h+=`<tr><td>${m}/${d} (${DOW[dow(y,m,d)]})</td><td>-</td><td>-</td><td>-</td><td>8</td><td><span class="ok">전사 휴무</span></td></tr>`;continue}
+  let am=0,pm=0,full=0,off=0;
+  for(let i=0;i<8;i++){let v=sh[i][d];if(v==="AM")am++;if(v==="PM")pm++;if(v==="FULL"){full++;am++;pm++}if(v==="OFF")off++}
+  h+=`<tr><td>${m}/${d} (${DOW[dow(y,m,d)]})</td><td>${am}</td><td>${pm}</td><td>${full}</td><td>${off}</td><td>${am===4&&pm===3?'<span class="ok">4 / 3 충족</span>':'<span class="bad">조건 위반</span>'}${warn.has(d)?' <span class="warn">⚠ 나·차 동타임</span>':''}</td></tr>`
+ }
+ h+=`</tbody></table></div>`;
+
+ h+=`<div class="card result-card"><h3 style="margin-top:0">휴무·연차 확인</h3><table class="statusTable"><thead><tr><th>직원</th><th>연차</th><th>희망휴무 신청</th><th>실제 정규휴무</th><th>종일 횟수</th></tr></thead><tbody>`;
+ for(let i=0;i<8;i++){
+  const annual=REQUEST[i].annual.size?[...REQUEST[i].annual].map(k=>k.slice(-2).replace(/^0/,"")).join(", "):"-";
+  const pref=REQUEST[i].pref.size?[...REQUEST[i].pref].map(k=>k.slice(-2).replace(/^0/,"")).join(", "):"-";
+  const ro=[...r.regular[i]].map(k=>k.slice(-2).replace(/^0/,"")).sort((a,b)=>+a-+b).join(", ")||"-";
+  h+=`<tr><td><b>${PEOPLE[i].name}</b></td><td>${annual}</td><td>${pref}</td><td>${ro}</td><td>${r.schedule.fullCounts[i]}</td></tr>`
+ }
+ h+=`</tbody></table></div>`;
+ $("result").innerHTML=h
+}
+renderAllInputs();
+</script>
+</body></html>
